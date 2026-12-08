@@ -302,3 +302,10 @@
     init();
   }
 })();
+function init() {
+  watchScroll();
+  addAurora();
+  addCardSnow();
+  addSparkleTrail();
+  addScrollReveal();
+}
