@@ -180,6 +180,13 @@
     baubleBox = document.createElement("div");
     baubleBox.className = "fp-baubles";
     baubleBox.setAttribute("aria-hidden", "true");
+    function init() {
+    watchScroll();
+    addAurora();
+    addCardSnow();
+    addSparkleTrail();
+    addScrollReveal();
+   }
 
     // Placed before the lights so the snow lip paints over the top of the strings.
     var lights = header.querySelector(".festive-garland");
@@ -289,10 +296,4 @@
     init();
   }
 })();
-function init() {
-  watchScroll();
-  addAurora();
-  addCardSnow();
-  addSparkleTrail();
-  addScrollReveal();
-}
+
