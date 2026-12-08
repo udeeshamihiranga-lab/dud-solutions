@@ -130,6 +130,70 @@
     });
   }
 
+   /* ---------------------------------------------------------------------
+     2. Swinging baubles under the header
+     --------------------------------------------------------------------- */
+
+  var header = document.querySelector(".site-header");
+  var baubleBox = null;
+
+  function buildBaubles() {
+    var width = header.clientWidth;
+    var spacing = width < 600 ? 130 : 190;
+    var svg = el("svg", { width: width, height: 90, viewBox: "0 0 " + width + " 90", "aria-hidden": "true" });
+
+    var defs = el("defs", {});
+    BAUBLE_COLORS.forEach(function (color, i) {
+      var grad = el("radialGradient", { id: "fp-bauble-" + i, cx: ".35", cy: ".3", r: ".8" });
+      grad.appendChild(el("stop", { offset: "0", "stop-color": "#ffffff", "stop-opacity": ".95" }));
+      grad.appendChild(el("stop", { offset: ".28", "stop-color": color }));
+      grad.appendChild(el("stop", { offset: "1", "stop-color": color, "stop-opacity": ".72" }));
+      defs.appendChild(grad);
+    });
+    svg.appendChild(defs);
+
+    var count = Math.floor(width / spacing);
+    for (var i = 0; i < count; i++) {
+      var x = spacing * (i + 0.5) + ((i * 37) % 30) - 15;
+      var length = 22 + ((i * 13) % 24);
+      var topY = 6;
+      var color = i % BAUBLE_COLORS.length;
+
+      var group = el("g", { "class": "fp-bauble" });
+      group.style.transformOrigin = x + "px " + topY + "px";
+      group.style.animationDelay = (-i * 0.7).toFixed(1) + "s";
+      group.style.animationDuration = (3.2 + (i % 3) * 0.5).toFixed(1) + "s";
+
+      group.appendChild(el("line", { x1: x, y1: topY, x2: x, y2: topY + length, stroke: "rgba(255,255,255,.55)", "stroke-width": 1 }));
+      group.appendChild(el("rect", { x: x - 2.6, y: topY + length - 1, width: 5.2, height: 4, rx: 1, fill: "#f3b63f" }));
+      group.appendChild(el("circle", { cx: x, cy: topY + length + 8, r: 7.5, fill: "url(#fp-bauble-" + color + ")" }));
+      group.appendChild(el("ellipse", { cx: x - 2.4, cy: topY + length + 5.6, rx: 1.8, ry: 1.2, fill: "#fff", opacity: ".85" }));
+      svg.appendChild(group);
+    }
+
+    var old = baubleBox.querySelector("svg");
+    if (old) baubleBox.replaceChild(svg, old); else baubleBox.appendChild(svg);
+  }
+
+  function addBaubles() {
+    if (!header) return;
+    baubleBox = document.createElement("div");
+    baubleBox.className = "fp-baubles";
+    baubleBox.setAttribute("aria-hidden", "true");
+
+    // Placed before the lights so the snow lip paints over the top of the strings.
+    var lights = header.querySelector(".festive-garland");
+    if (lights) header.insertBefore(baubleBox, lights); else header.appendChild(baubleBox);
+
+    buildBaubles();
+
+    var timer = 0;
+    window.addEventListener("resize", function () {
+      clearTimeout(timer);
+      timer = setTimeout(buildBaubles, 150);
+    });
+  }
+
 
   /* ---------------------------------------------------------------------
      4. Sparkle trail (only for devices with a real mouse)
