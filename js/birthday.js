@@ -33,8 +33,8 @@
       name: "Udeesha Mihiranga",
       role: "Web Designer/System Developer",
       photo: "assest/team/member-01.jpg",
-      month: 12,
-      day: 9,
+      month: 01,
+      day: 25,
       message: "Happy birthday, Udeesha! Here's to clean code, standout interfaces, and bold ideas " +
                "that turn into real impact. Wishing you an unstoppable year ahead from all of us at DUD Solutions!"
     },
