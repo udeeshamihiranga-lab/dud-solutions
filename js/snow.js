@@ -216,3 +216,56 @@
   function start() {
     if (frameId) return;
     canvas.hidden = false;
+    lastTime = performance.now();
+    frameId = requestAnimationFrame(draw);
+  }
+
+  function stop() {
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+    ctx.clearRect(0, 0, width, height);
+    canvas.hidden = true;
+  }
+
+  /* On / off button */
+  var toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "snow-toggle";
+  toggle.textContent = "\u2744";
+
+  function updateToggle() {
+    toggle.setAttribute("aria-pressed", String(snowOn));
+    toggle.setAttribute("aria-label", snowOn ? "Turn snow off" : "Turn snow on");
+    toggle.title = snowOn ? "Turn snow off" : "Turn snow on";
+  }
+
+  toggle.addEventListener("click", function () {
+    snowOn = !snowOn;
+    saveSetting(snowOn ? "on" : "off");
+    updateToggle();
+    if (snowOn) start(); else stop();
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (!snowOn) return;
+    if (document.hidden) { cancelAnimationFrame(frameId); frameId = 0; }
+    else start();
+  });
+
+  window.addEventListener("resize", resize);
+
+  function init() {
+    addSnowCaps();
+    document.body.appendChild(canvas);
+    document.body.appendChild(toggle);
+    updateToggle();
+    resize();
+    if (snowOn) start(); else canvas.hidden = true;
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
