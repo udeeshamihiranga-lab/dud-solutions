@@ -14,19 +14,20 @@
   var STORAGE_KEY = "dud-snow";
 
   var CAP_PATHS = [
-    "M-0.5 26.2Q-3.6 21.4 -2.8 20.3L19.9 5.9Q21.1 5.6 24.2 10.5Q25 17.1 19.3 13.6Q18.1 17.2 14.3 16.8Q16.2 25.1 9.4 19.9Q8.4 23.9 4.4 23.1Q5.4 30 -0.5 26.2Z",
-    "M75.8 10.5Q78.9 5.6 80.1 5.9L102.8 20.3Q103.6 21.4 100.5 26.2Q94.6 30 95.6 23.1Q91.6 23.9 90.6 19.9Q83.8 25.1 85.7 16.8Q81.9 17.2 80.7 13.6Q75 17.1 75.8 10.5Z",
-    "M27.6 6.2Q25 1.1 25.9 0.2L34.2 -4Q35.5 -4.2 38.1 1Q38.3 8 32.8 3.6Q32.1 8.9 27.6 6.2Z",
-    "M61.9 1Q64.5 -4.2 65.8 -4L74.1 0.2Q75 1.1 72.4 6.2Q67.9 8.9 67.2 3.6Q61.7 8 61.9 1Z"
+    "M-0.7 27Q-5.1 20 -4.5 18.8L19.2 3.7Q20.6 3.7 25 10.7Q27 19.4 19.9 13.9Q19.3 18.6 14.8 17.2Q18.2 28.3 9.6 20.5Q9.2 25.5 4.5 23.8Q6.6 32.8 -0.7 27Z",
+    "M75 10.7Q79.4 3.7 80.8 3.7L104.5 18.8Q105.1 20 100.7 27Q93.4 32.8 95.5 23.8Q90.8 25.5 90.4 20.5Q81.8 28.3 85.2 17.2Q80.7 18.6 80.1 13.9Q73 19.4 75 10.7Z",
+    "M27.3 7Q23.6 -0.3 24.4 -1.4L33.9 -6.1Q35.2 -6 38.9 1.3Q40.1 10.9 33.1 4.1Q33 11.3 27.3 7Z",
+    "M61.1 1.3Q64.8 -6 66.1 -6.1L75.6 -1.4Q76.4 -0.3 72.7 7Q67 11.3 66.9 4.1Q59.9 10.9 61.1 1.3Z"
   ];
 
   var SVG_NS = "http://www.w3.org/2000/svg";
 
   function readSetting() {
-    try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+    try { return localStorage.getItem(STORAGE_KEY); } catch (error) { return null; }
   }
-  function saveSetting(v) {
-    try { localStorage.setItem(STORAGE_KEY, v); } catch (e) {}
+
+  function saveSetting(value) {
+    try { localStorage.setItem(STORAGE_KEY, value); } catch (error) {}
   }
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -38,25 +39,102 @@
     ".snow-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}" +
     ".snow-canvas[hidden]{display:none}" +
     "svg.has-snow-cap{overflow:visible}" +
-    ".snow-cap{fill:#fff;stroke:#a9b8f0;stroke-width:.5;stroke-linejoin:round;filter:drop-shadow(0 0 1.2px rgba(255,255,255,.55))}" +
-    ".snow-toggle{position:fixed;left:16px;bottom:16px;z-index:10000;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(169,155,255,.45);background:rgba(15,12,34,.82);color:#fff;font-size:20px;line-height:1;cursor:pointer;backdrop-filter:blur(8px);transition:transform .2s,opacity .2s}" +
+    ".santa-hat{display:none}" +
+    ".snow-cap{fill:#fff;stroke:#a9b8f0;stroke-width:.6;stroke-linejoin:round;" +
+      "filter:drop-shadow(0 0 1.2px rgba(255,255,255,.55))}" +
+    ".snow-icicle{fill:#d6e4ff;stroke:#9fb4ee;stroke-width:.4;stroke-linejoin:round}" +
+    ".snow-sparkle{fill:#fff;stroke:none;transform-box:fill-box;transform-origin:center;" +
+      "animation:snow-twinkle 2.6s ease-in-out infinite}" +
+    ".snow-drip{fill:#bcd2ff;stroke:none;transform-box:fill-box;transform-origin:center;" +
+      "animation:snow-drip 3.6s ease-in infinite}" +
+    "@keyframes snow-twinkle{0%,100%{opacity:.15;transform:scale(.3) rotate(0deg)}" +
+      "50%{opacity:1;transform:scale(1) rotate(45deg)}}" +
+    "@keyframes snow-drip{0%,55%{opacity:0;transform:translateY(0) scale(.6)}" +
+      "62%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(14px) scale(.8)}}" +
+    "@media (prefers-reduced-motion:reduce){.snow-sparkle,.snow-drip{animation:none}" +
+      ".snow-sparkle{opacity:.9}.snow-drip{display:none}}" +
+    ".snow-toggle{position:fixed;left:16px;bottom:16px;z-index:10000;width:44px;height:44px;" +
+      "display:grid;place-items:center;border-radius:50%;border:1px solid rgba(169,155,255,.45);" +
+      "background:rgba(15,12,34,.82);color:#fff;font-size:20px;line-height:1;cursor:pointer;" +
+      "backdrop-filter:blur(8px);transition:transform .2s,opacity .2s}" +
     ".snow-toggle:hover{transform:scale(1.08)}" +
     ".snow-toggle:focus-visible{outline:2px solid #a99bff;outline-offset:3px}" +
     ".snow-toggle[aria-pressed=false]{opacity:.6}";
   document.head.appendChild(style);
 
   /* Snow caps on every DUD logo */
+  function icicle(x, y, w, len) {
+    return "M" + (x - w / 2) + " " + y + "Q" + (x - w / 4) + " " + (y + len * 0.6) + " " + x + " " + (y + len) +
+           "Q" + (x + w / 4) + " " + (y + len * 0.6) + " " + (x + w / 2) + " " + y + "Z";
+  }
+
+  function sparkle(x, y, r) {
+    return "M" + x + " " + (y - r) + "Q" + x + " " + y + " " + (x + r) + " " + y +
+           "Q" + x + " " + y + " " + x + " " + (y + r) + "Q" + x + " " + y + " " + (x - r) + " " + y +
+           "Q" + x + " " + y + " " + x + " " + (y - r) + "Z";
+  }
+
+  var ICICLES = [
+    icicle(6.8, 21.6, 3.2, 9),   icicle(14.5, 16.8, 3.2, 8),   icicle(22.4, 11.6, 3, 7),
+    icicle(93.2, 21.6, 3.2, 9),  icicle(85.5, 16.8, 3.2, 8),   icicle(77.6, 11.6, 3, 7),
+    icicle(30.4, 6.6, 2.8, 8),   icicle(69.6, 6.6, 2.8, 8)
+  ];
+
+  var SPARKLES = [
+    [-9, 10, 4.2, 0], [109, 8, 3.4, 0.9], [50, -10, 4, 1.6], [14, -6, 2.4, 0.5], [86, -5, 2.6, 1.3]
+  ];
+
+  var DRIPS = [[6.8, 30.6, 0.4], [93.2, 30.6, 2.2]];
+
+  var gradientCount = 0;
+
   function addSnowCaps() {
-    document.querySelectorAll('svg[viewBox="0 0 100 72"]').forEach(function (logo) {
+    var logos = document.querySelectorAll('svg[viewBox="0 0 100 72"]');
+
+    logos.forEach(function (logo) {
       if (logo.classList.contains("has-snow-cap")) return;
+
+      var gradientId = "snow-grad-" + (++gradientCount);
+      var defs = document.createElementNS(SVG_NS, "defs");
+      var gradient = document.createElementNS(SVG_NS, "linearGradient");
+      gradient.setAttribute("id", gradientId);
+      gradient.setAttribute("x1", "0"); gradient.setAttribute("y1", "0");
+      gradient.setAttribute("x2", "0"); gradient.setAttribute("y2", "1");
+      [["0", "#ffffff"], ["0.55", "#f3f7ff"], ["1", "#cddcff"]].forEach(function (stop) {
+        var node = document.createElementNS(SVG_NS, "stop");
+        node.setAttribute("offset", stop[0]);
+        node.setAttribute("stop-color", stop[1]);
+        gradient.appendChild(node);
+      });
+      defs.appendChild(gradient);
+      logo.appendChild(defs);
+
       var group = document.createElementNS(SVG_NS, "g");
       group.setAttribute("class", "snow-cap");
       group.setAttribute("aria-hidden", "true");
-      CAP_PATHS.forEach(function (d) {
-        var p = document.createElementNS(SVG_NS, "path");
-        p.setAttribute("d", d);
-        group.appendChild(p);
+
+      function add(d, className, extra) {
+        var piece = document.createElementNS(SVG_NS, "path");
+        piece.setAttribute("d", d);
+        if (className) piece.setAttribute("class", className);
+        if (extra) for (var key in extra) piece.setAttribute(key, extra[key]);
+        group.appendChild(piece);
+        return piece;
+      }
+
+      ICICLES.forEach(function (d) { add(d, "snow-icicle"); });
+      CAP_PATHS.forEach(function (d) { add(d, null, { fill: "url(#" + gradientId + ")" }); });
+
+      SPARKLES.forEach(function (item) {
+        var star = add(sparkle(item[0], item[1], item[2]), "snow-sparkle");
+        star.style.animationDelay = item[3] + "s";
       });
+
+      DRIPS.forEach(function (item) {
+        var drip = add(icicle(item[0], item[1] - 0.6, 1.6, 2.4), "snow-drip");
+        drip.style.animationDelay = item[2] + "s";
+      });
+
       logo.appendChild(group);
       logo.classList.add("has-snow-cap");
     });
@@ -68,11 +146,16 @@
   canvas.setAttribute("aria-hidden", "true");
   var ctx = canvas.getContext("2d");
 
-  var flakes = [], width = 0, height = 0, frameId = 0, lastTime = 0;
+  var flakes = [];
+  var width = 0;
+  var height = 0;
+  var frameId = 0;
+  var lastTime = 0;
 
   function makeFlake(startAnywhere) {
     var size = SNOW.minSize + Math.random() * (SNOW.maxSize - SNOW.minSize);
     var depth = (size - SNOW.minSize) / (SNOW.maxSize - SNOW.minSize);
+
     return {
       x: Math.random() * width,
       y: startAnywhere ? Math.random() * height : -size * 2,
@@ -92,6 +175,7 @@
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
     var wanted = Math.min(SNOW.maxFlakes, Math.round((width * height / 100000) * SNOW.flakesPer100kPx));
     while (flakes.length < wanted) flakes.push(makeFlake(true));
     flakes.length = Math.min(flakes.length, wanted);
@@ -100,6 +184,7 @@
   function draw(time) {
     var delta = Math.min((time - lastTime) / 1000, 0.05);
     lastTime = time;
+
     ctx.clearRect(0, 0, width, height);
     ctx.lineWidth = 0.8;
 
@@ -108,9 +193,13 @@
       f.y += f.speed * delta;
       f.phase += f.swaySpeed * delta;
       f.x += SNOW.wind * (f.size / SNOW.maxSize) * delta;
+
       var drawX = f.x + Math.sin(f.phase) * f.swayRange;
 
-      if (f.y - f.size > height) { flakes[i] = f = makeFlake(false); drawX = f.x; }
+      if (f.y - f.size > height) {
+        flakes[i] = f = makeFlake(false);
+        drawX = f.x;
+      }
       if (f.x > width + f.swayRange + f.size) f.x = -f.swayRange - f.size;
 
       ctx.beginPath();
@@ -120,61 +209,10 @@
       ctx.fill();
       ctx.stroke();
     }
+
     frameId = requestAnimationFrame(draw);
   }
 
   function start() {
     if (frameId) return;
     canvas.hidden = false;
-    lastTime = performance.now();
-    frameId = requestAnimationFrame(draw);
-  }
-  function stop() {
-    cancelAnimationFrame(frameId);
-    frameId = 0;
-    ctx.clearRect(0, 0, width, height);
-    canvas.hidden = true;
-  }
-
-  /* On/off button */
-  var toggle = document.createElement("button");
-  toggle.type = "button";
-  toggle.className = "snow-toggle";
-  toggle.textContent = "\u2744";
-
-  function updateToggle() {
-    toggle.setAttribute("aria-pressed", String(snowOn));
-    toggle.setAttribute("aria-label", snowOn ? "Turn snow off" : "Turn snow on");
-    toggle.title = snowOn ? "Turn snow off" : "Turn snow on";
-  }
-
-  toggle.addEventListener("click", function () {
-    snowOn = !snowOn;
-    saveSetting(snowOn ? "on" : "off");
-    updateToggle();
-    if (snowOn) start(); else stop();
-  });
-
-  document.addEventListener("visibilitychange", function () {
-    if (!snowOn) return;
-    if (document.hidden) { cancelAnimationFrame(frameId); frameId = 0; }
-    else start();
-  });
-
-  window.addEventListener("resize", resize);
-
-  function init() {
-    addSnowCaps();
-    document.body.appendChild(canvas);
-    document.body.appendChild(toggle);
-    updateToggle();
-    resize();
-    if (snowOn) start(); else canvas.hidden = true;
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
-})();
