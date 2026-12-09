@@ -40,6 +40,11 @@
     ".snow-canvas[hidden]{display:none}" +
     "svg.has-snow-cap{overflow:visible}" +
     ".santa-hat{display:none}" +
+    ".xmas-hat{stroke:none;filter:drop-shadow(0 1px 1.2px rgba(0,0,0,.35));animation:xmas-bob 3.4s ease-in-out infinite;" +
+      "transform-origin:50px -4px}" +
+    ".xmas-pom{animation:xmas-pom 2.4s ease-in-out infinite alternate;transform-origin:80px -22px}" +
+    "@keyframes xmas-bob{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.4deg)}}" +
+    "@keyframes xmas-pom{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}" +
     ".snow-cap{fill:#fff;stroke:#a9b8f0;stroke-width:.6;stroke-linejoin:round;" +
       "filter:drop-shadow(0 0 1.2px rgba(255,255,255,.55))}" +
     ".snow-icicle{fill:#d6e4ff;stroke:#9fb4ee;stroke-width:.4;stroke-linejoin:round}" +
@@ -51,7 +56,7 @@
       "50%{opacity:1;transform:scale(1) rotate(45deg)}}" +
     "@keyframes snow-drip{0%,55%{opacity:0;transform:translateY(0) scale(.6)}" +
       "62%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(14px) scale(.8)}}" +
-    "@media (prefers-reduced-motion:reduce){.snow-sparkle,.snow-drip{animation:none}" +
+    "@media (prefers-reduced-motion:reduce){.snow-sparkle,.snow-drip,.xmas-hat,.xmas-pom{animation:none}" +
       ".snow-sparkle{opacity:.9}.snow-drip{display:none}}" +
     ".snow-toggle{position:fixed;left:16px;bottom:16px;z-index:10000;width:44px;height:44px;" +
       "display:grid;place-items:center;border-radius:50%;border:1px solid rgba(169,155,255,.45);" +
@@ -62,7 +67,7 @@
     ".snow-toggle[aria-pressed=false]{opacity:.6}";
   document.head.appendChild(style);
 
-  /* Snow caps on every DUD logo */
+  /* Snow caps + Christmas cap on every DUD logo */
   function icicle(x, y, w, len) {
     return "M" + (x - w / 2) + " " + y + "Q" + (x - w / 4) + " " + (y + len * 0.6) + " " + x + " " + (y + len) +
            "Q" + (x + w / 4) + " " + (y + len * 0.6) + " " + (x + w / 2) + " " + y + "Z";
@@ -81,10 +86,22 @@
   ];
 
   var SPARKLES = [
-    [-9, 10, 4.2, 0], [109, 8, 3.4, 0.9], [50, -10, 4, 1.6], [14, -6, 2.4, 0.5], [86, -5, 2.6, 1.3]
+    [-9, 10, 4.2, 0], [109, 8, 3.4, 0.9], [20, -26, 2.6, 0.5], [68, -42, 3.2, 1.4]
   ];
 
+  // true = Christmas cap on the logo. false = snow caps only.
+  var CHRISTMAS_HAT = true;
+
   var DRIPS = [[6.8, 30.6, 0.4], [93.2, 30.6, 2.2]];
+
+  function furTrim(group, add) {
+    add("M27 -9H73Q78.5 -9 78.5 -3.5Q78.5 2 73 2H27Q21.5 2 21.5 -3.5Q21.5 -9 27 -9Z", "xmas-fur");
+    for (var i = 0; i < 7; i++) {
+      var x = 25.5 + i * 8.2;
+      add("M" + (x - 4.2) + " -8.4A4.2 4.2 0 0 1 " + (x + 4.2) + " -8.4Z", "xmas-fur");
+      add("M" + (x - 4.2) + " 1.4A4.2 4.2 0 0 0 " + (x + 4.2) + " 1.4Z", "xmas-fur");
+    }
+  }
 
   var gradientCount = 0;
 
@@ -107,6 +124,18 @@
         gradient.appendChild(node);
       });
       defs.appendChild(gradient);
+
+      var red = document.createElementNS(SVG_NS, "linearGradient");
+      red.setAttribute("id", gradientId + "r");
+      red.setAttribute("x1", "0"); red.setAttribute("y1", "0");
+      red.setAttribute("x2", "1"); red.setAttribute("y2", "1");
+      [["0", "#ff5b70"], ["1", "#c41e3a"]].forEach(function (stop) {
+        var node = document.createElementNS(SVG_NS, "stop");
+        node.setAttribute("offset", stop[0]);
+        node.setAttribute("stop-color", stop[1]);
+        red.appendChild(node);
+      });
+      defs.appendChild(red);
       logo.appendChild(defs);
 
       var group = document.createElementNS(SVG_NS, "g");
@@ -122,8 +151,46 @@
         return piece;
       }
 
-      ICICLES.forEach(function (d) { add(d, "snow-icicle"); });
-      CAP_PATHS.forEach(function (d) { add(d, null, { fill: "url(#" + gradientId + ")" }); });
+      ICICLES.forEach(function (d, index) {
+        if (CHRISTMAS_HAT && index >= 6) return;
+        add(d, "snow-icicle");
+      });
+      CAP_PATHS.forEach(function (d, index) {
+        if (CHRISTMAS_HAT && index >= 2) return;
+        add(d, null, { fill: "url(#" + gradientId + ")" });
+      });
+
+      if (CHRISTMAS_HAT) {
+        var hat = document.createElementNS(SVG_NS, "g");
+        hat.setAttribute("class", "xmas-hat");
+
+        function addHat(d, className, extra) {
+          var piece = document.createElementNS(SVG_NS, "path");
+          piece.setAttribute("d", d);
+          if (className) piece.setAttribute("class", className);
+          if (extra) for (var key in extra) piece.setAttribute(key, extra[key]);
+          hat.appendChild(piece);
+          return piece;
+        }
+
+        addHat("M28 -7C29 -23 42 -35 58 -34C72 -33 82 -26 87 -14C79 -19 73 -16 72 -7Z", null, { fill: "url(#" + gradientId + "r)" });
+        addHat("M72 -7C73 -15 79 -19 87 -14C80 -13 76 -9 75 -7Z", null, { fill: "#a5162f", opacity: ".55" });
+        addHat("M33 -12C35 -23 44 -31 55 -31", null, { fill: "none", stroke: "#ff8a9a", "stroke-width": "1.6", "stroke-linecap": "round", opacity: ".7" });
+
+        furTrim(hat, function (d, className) { return addHat(d, className, { fill: "#fff" }); });
+        addHat("M23 -1Q50 5 77 -1", null, { fill: "none", stroke: "#cdd9f7", "stroke-width": "1.2", opacity: ".8" });
+
+        var pom = document.createElementNS(SVG_NS, "g");
+        pom.setAttribute("class", "xmas-pom");
+        [[87, -13, 5.6], [83.6, -15.4, 3.2], [90, -10.6, 3]].forEach(function (c) {
+          var dot = document.createElementNS(SVG_NS, "circle");
+          dot.setAttribute("cx", c[0]); dot.setAttribute("cy", c[1]); dot.setAttribute("r", c[2]);
+          dot.setAttribute("fill", "#fff");
+          pom.appendChild(dot);
+        });
+        hat.appendChild(pom);
+        group.appendChild(hat);
+      }
 
       SPARKLES.forEach(function (item) {
         var star = add(sparkle(item[0], item[1], item[2]), "snow-sparkle");
