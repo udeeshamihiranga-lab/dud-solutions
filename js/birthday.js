@@ -30,6 +30,32 @@
     }
   ];
 
+
+     {
+      id: "udeesha",
+      name: "Udeesha Mihiranga",
+      role: "Web Designer/System Developer",
+      photo: "assest/team/member-01.jpg",
+      month: 12,
+      day: 09,
+      message: "Happy birthday, Udeesha! Here's to clean code, standout interfaces, and bold ideas " +
+         "that turn into real impact. Wishing you an unstoppable year ahead from all of us at DUD Solutions!"
+    }
+  ];
+
+     {
+      id: "denuwan",
+      name: "Denuwan Dulanjana",
+      role: "Creative Designer",
+      photo: "assest/team/member-03.jpg",
+      month: 03,
+      day: 29,
+      message: "Wishing you a year full of bold ideas, big wins and endless creativity. " +
+               "Everyone at DUD Solutions is proud to have you on the team!"
+    }
+  ];
+
+
   var COLORS = ["#a99bff", "#7566f7", "#4ee3a4", "#ff7ab8", "#ffd978", "#ffffff", "#e8334a"];
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
