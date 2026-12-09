@@ -29,7 +29,8 @@
                "Everyone at DUD Solutions is proud to have you on the team!"
     }
   ];
-
+  var COLORS = ["#a99bff", "#7566f7", "#4ee3a4", "#ff7ab8", "#ffd978", "#ffffff", "#e8334a"];
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
      {
       id: "udeesha",
@@ -42,6 +43,8 @@
          "that turn into real impact. Wishing you an unstoppable year ahead from all of us at DUD Solutions!"
     }
   ];
+    var COLORS = ["#a99bff", "#7566f7", "#4ee3a4", "#ff7ab8", "#ffd978", "#ffffff", "#e8334a"];
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
      {
       id: "denuwan",
