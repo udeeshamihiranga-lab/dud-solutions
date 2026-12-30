@@ -1,4 +1,4 @@
-/* DUD Solutions - Pricing packages section (3 cards + trust strip).
+ /* DUD Solutions - Pricing packages section (3 cards + trust strip).
    Sits under the "Why clients trust us" section (or above the call-to-action band).
    >>> Edit the CONFIG block: the prices below are PLACEHOLDERS, set your real starting prices. <<< */
 (function () {
