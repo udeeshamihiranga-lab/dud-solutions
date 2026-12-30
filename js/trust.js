@@ -163,7 +163,7 @@
       {
         name: "Starter",
         tag: "Perfect for a first online presence",
-        from: "25,000",
+        from: "5000",
         popular: false,
         features: [
           "1-page modern website",
@@ -178,7 +178,7 @@
       {
         name: "Business",
         tag: "Our most chosen package",
-        from: "60,000",
+        from: "10,000",
         popular: true,
         features: [
           "Up to 5 pages",
@@ -193,7 +193,7 @@
       },
       {
         name: "Custom",
-        tag: "Systems, e-commerce and web apps",
+        tag: "Systems, e-commerce and web apps","Graphic Designing and AI Video Development"
         from: null,
         popular: false,
         features: [
